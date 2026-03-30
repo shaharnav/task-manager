@@ -1,0 +1,23 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n_local
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      # Aggressive memory saving: Delete execution history on success
+      - EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=48 # Keep only 48 hours of history
+      - DB_SQLITE_VACUUM_ON_STARTUP=true
+      # Security (since this is local, you can use simple credentials)
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=arnav
+      - N8N_BASIC_AUTH_PASSWORD=berkeley_bioe
+    deploy:
+      resources:
+        limits:
+          memory: 1024M # Hard cap at 1GB RAM
+    volumes:
+      - ./n8n_data:/home/node/.n8n
